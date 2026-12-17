@@ -11,7 +11,8 @@
     "shopFreeCoinsPerDay": 5,
     "bannerOnHome": true,
     "bannerOnGame": false,
-    "retryAd": true
+    "retryAd": true,
+    "appOpenAwayMin2": 1
   },
   "teatime": {
     "interstitialFromPuzzle": 1,
@@ -26,7 +27,9 @@
     "bannerOnHome": true,
     "bannerOnList": true,
     "bannerOnPlay": false,
-    "exitAd": true
+    "exitAd": true,
+    "appOpenAwayMs2": 60000,
+    "appOpenPerDay2": 999
   },
   "parsix": {
     "INTERSTITIAL_EVERY_HOLES": 1,
@@ -39,6 +42,7 @@
     "FREE_COINS_MAX_PER_DAY": 5,
     "BANNER_ON_HOME": true,
     "BANNER_ON_GAME": false,
-    "RETRY_AD": true
+    "RETRY_AD": true,
+    "APP_OPEN_AWAY_MIN2": 1
   }
 }
