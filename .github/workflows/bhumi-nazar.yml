@@ -1,0 +1,42 @@
+name: Bhumi Nazar roz ka data
+on:
+  schedule:
+    - cron: '17 0 * * *'
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: bhumi-nazar
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Site ka adhoora certificate poora karo (jaanch band kiye bina)
+        run: |
+          openssl s_client -connect egazette.gov.in:443 -servername egazette.gov.in </dev/null 2>/dev/null | openssl x509 -out leaf.pem
+          curl -sSfL "$(openssl x509 -in leaf.pem -noout -text | grep -o 'CA Issuers - URI:.*' | head -1 | cut -d: -f2-)" -o mid.crt
+          openssl x509 -inform der -in mid.crt -out mid.pem 2>/dev/null || openssl x509 -in mid.crt -out mid.pem
+          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt mid.pem
+          cat /etc/ssl/certs/ca-certificates.crt mid.pem > $RUNNER_TEMP/ca.pem
+          rm -f leaf.pem mid.crt mid.pem
+      - name: Naye notice
+        env:
+          SSL_CERT_FILE: ${{ runner.temp }}/ca.pem
+        run: |
+          if [ -f tools/bhumi/seed.tgz ]; then tar xzf tools/bhumi/seed.tgz; git rm -q tools/bhumi/seed.tgz; fi
+          python3 tools/bhumi/update.py khasraalert/data
+      - name: Save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "bhumi-nazar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add khasraalert bhuminazar
+          git diff --cached --quiet && exit 0
+          git commit -qm "Bhumi Nazar data $(TZ=Asia/Kolkata date +%F)"
+          git pull -q --rebase && git push -q
+          gh api -X POST repos/${{ github.repository }}/pages/builds || true
