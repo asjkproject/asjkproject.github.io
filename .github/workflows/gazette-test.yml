@@ -1,0 +1,8 @@
+name: gazette-test
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 279163 279190; do curl -sS -m 60 -o $i.pdf -w "%{http_code} %{size_download} %{time_total}\n" https://egazette.gov.in/WriteReadData/2026/$i.pdf || true; done
